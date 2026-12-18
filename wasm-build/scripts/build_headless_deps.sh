@@ -41,6 +41,7 @@ wave foundational zlib fmt imath zstd jpeg libdeflate robinmap tbb eigen pugixml
 wave mid png openjph
 wave text freetype
 wave openexr openexr
+sed -i 's/-DUSE_TBB=OFF/-DUSE_TBB=OFF -DUSE_OPENCOLORIO=OFF/' scripts/build_oiio.sh
 wave oiio oiio
 wave python python
 wave numpy numpy
