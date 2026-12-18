@@ -1,0 +1,32 @@
+input[type="range"].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].studio-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: #30343c;
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: #e6e8ec;
+  border: 1px solid #15171a;
+  margin-top: -4px;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+input[type="range"].studio-slider:hover::-webkit-slider-thumb {
+  background: #ffffff;
+}
+
+input[type="range"].studio-slider:focus-visible::-webkit-slider-thumb {
+  background: #f58220;
+}
