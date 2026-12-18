@@ -1,0 +1,53 @@
+{
+  "files": {
+    "src/core/StudioViewportEngine.ts": {
+      "comments": 3,
+      "fileLines": 1494,
+      "functionsOverLimit": 3,
+      "worstFunction": 140
+    },
+    "src/history/useStudioHistory.ts": {
+      "comments": 1,
+      "fileLines": 214,
+      "functionsOverLimit": 1,
+      "worstFunction": 140
+    },
+    "src/plugin.ts": {
+      "comments": 18,
+      "fileLines": 116,
+      "functionsOverLimit": 0,
+      "worstFunction": 0
+    },
+    "src/types.ts": {
+      "comments": 1,
+      "fileLines": 65,
+      "functionsOverLimit": 0,
+      "worstFunction": 0
+    },
+    "src/ui/AxisGizmo.tsx": {
+      "comments": 2,
+      "fileLines": 360,
+      "functionsOverLimit": 1,
+      "worstFunction": 119
+    },
+    "src/ui/StudioToolRail.tsx": {
+      "comments": 5,
+      "fileLines": 288,
+      "functionsOverLimit": 0,
+      "worstFunction": 55
+    },
+    "src/ui/StudioTopBar.tsx": {
+      "comments": 1,
+      "fileLines": 138,
+      "functionsOverLimit": 0,
+      "worstFunction": 20
+    },
+    "src/ui/StudioWorkspaceShell.tsx": {
+      "comments": 13,
+      "fileLines": 266,
+      "functionsOverLimit": 0,
+      "worstFunction": 61
+    }
+  },
+  "recorded": "2026-12-18"
+}
