@@ -30,18 +30,18 @@ wave() {
   done
   if [ "$fail" != 0 ]; then
     for s in "${failed[@]}"; do
-      echo "======== last 80 lines of $s.log ========"
-      tail -n 80 "$SC/$s.log" 2>/dev/null || true
+      echo "======== last 160 lines of $s.log ========"
+      tail -n 160 "$SC/$s.log" 2>/dev/null || true
     done
     exit 1
   fi
 }
 
-wave foundational zlib fmt imath zstd jpeg libdeflate robinmap tbb eigen pugixml brotli
-wave mid png openjph
+wave foundational zlib fmt imath zstd jpeg libdeflate robinmap yamlcpp expat pystring tbb eigen pugixml brotli
+wave mid png minizip openjph
 wave text freetype
 wave openexr openexr
-sed -i 's/-DUSE_TBB=OFF/-DUSE_TBB=OFF -DUSE_OPENCOLORIO=OFF/' scripts/build_oiio.sh
+wave ocio ocio
 wave oiio oiio
 wave python python
 wave numpy numpy
