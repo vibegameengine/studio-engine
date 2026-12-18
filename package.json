@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./ui/kit": "./src/ui/kit/index.ts",
+    "./blender": "./src/blender/index.ts",
     "./styles.css": "./src/styles.css"
   },
   "files": [

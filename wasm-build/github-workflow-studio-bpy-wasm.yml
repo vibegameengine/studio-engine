@@ -1,0 +1,125 @@
+name: build-studio-bpy-wasm
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main']
+    paths:
+      - 'wasm-build/**'
+      - '.github/workflows/build-studio-bpy-wasm.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: studio-bpy-wasm-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EMSDK_VERSION: '6.0.1'
+  HEYPUTER_WASM_REPO: 'https://github.com/HeyPuter/blender-wasm.git'
+
+jobs:
+  build-headless-wasm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Checkout studio-engine
+        uses: actions/checkout@v4
+
+      - name: Free up disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          swap-storage: false
+
+      - name: Install host toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build python3 python3-venv pkg-config \
+            git git-lfs wget curl zstd rsync patch autoconf automake libtool bison flex \
+            gettext unzip ca-certificates libssl-dev
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Add 16G swap headroom
+        run: |
+          if ! swapon --show 2>/dev/null | grep -q .; then
+            ( sudo fallocate -l 16G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=16384 ) 2>/dev/null \
+              && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile || true
+          fi
+          free -h
+          df -h
+
+      - name: Clone HeyPuter/blender-wasm build harness
+        run: |
+          git clone --depth 1 "$HEYPUTER_WASM_REPO" /tmp/blender-wasm-harness
+          cd /tmp/blender-wasm-harness
+          make toolchain
+          make blender
+          make blender-assets
+
+      - name: Build minimal headless WASM dependency stack (no GPU/Tint/Cycles/OCIO)
+        run: |
+          bash wasm-build/scripts/build_headless_deps.sh /tmp/blender-wasm-harness
+
+      - name: Configure headless studio-bpy
+        run: |
+          cd /tmp/blender-wasm-harness
+          export PATH="$PWD/emsdk/upstream/emscripten:$PATH"
+          bash scripts/build_shader_tool_native.sh
+          emcmake cmake -S blender -B build-studio-bpy -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$PWD/wasm-sysroot" \
+            -DCMAKE_FIND_ROOT_PATH="$PWD/wasm-sysroot" \
+            -DCMAKE_C_FLAGS="-O2 -ffunction-sections -fdata-sections -pthread -fexceptions -include $PWD/cmake/wasm_compat.h" \
+            -DCMAKE_CXX_FLAGS="-O2 -ffunction-sections -fdata-sections -pthread -fexceptions -include $PWD/cmake/wasm_compat.h" \
+            -C "${{ github.workspace }}/wasm-build/cmake/studio-bpy-headless-cache.cmake"
+
+      - name: Compile headless studio-bpy objects
+        run: |
+          ulimit -s unlimited || ulimit -s 524288 || true
+          cd /tmp/blender-wasm-harness
+          export PATH="$PWD/emsdk/upstream/emscripten:$PATH"
+          ninja -C build-studio-bpy blender || true
+          test -f build-studio-bpy/source/creator/CMakeFiles/blender.dir/creator.cc.o
+          test -f build-studio-bpy/lib/libbf_blenkernel.a
+          test -f build-studio-bpy/lib/libbf_bmesh.a
+          test -f build-studio-bpy/lib/libbf_blenloader.a
+
+      - name: Link stripped headless release bundle
+        run: |
+          ulimit -s unlimited || ulimit -s 524288 || true
+          mkdir -p "${{ github.workspace }}/dist-wasm"
+          bash wasm-build/scripts/link_headless_release.sh /tmp/blender-wasm-harness "${{ github.workspace }}/dist-wasm"
+
+      - name: Smoke validate WASM module and manifest
+        run: |
+          node wasm-build/scripts/smoke_test_headless.mjs "${{ github.workspace }}/dist-wasm"
+
+      - name: Upload studio-bpy-wasm artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-bpy-wasm
+          path: dist-wasm/
+          if-no-files-found: error
+
+      - name: Publish rolling wasm-latest prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: wasm-latest
+          name: Studio BPY Headless WASM (Latest)
+          prerelease: true
+          files: |
+            dist-wasm/studio-bpy.js
+            dist-wasm/studio-bpy.wasm.zst
+            dist-wasm/assets.tar.zst
+            dist-wasm/manifest.json
