@@ -38,7 +38,7 @@ wave() {
 }
 
 wave foundational zlib fmt imath zstd jpeg libdeflate robinmap yamlcpp expat pystring tbb eigen pugixml brotli
-wave mid png minizip openjph
+wave mid png minizip openjph tiff
 wave text freetype
 wave openexr openexr
 wave ocio ocio
